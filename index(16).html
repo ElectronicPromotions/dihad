@@ -1,0 +1,1735 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Majstor Prenosnika Snage - Interaktivni Kviz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0b0f19;
+            --bg-secondary: #131b2e;
+            --bg-card: #1a243d;
+            --accent-blue: #38bdf8;
+            --accent-orange: #f97316;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(249, 115, 22, 0.08) 0%, transparent 45%),
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+        }
+
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Animacije zupčanika */
+        @keyframes spin-slow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes spin-reverse-slow {
+            from { transform: rotate(360deg); }
+            to { transform: rotate(0deg); }
+        }
+
+        .gear-spin {
+            animation: spin-slow 18s linear infinite;
+            transform-origin: center;
+        }
+
+        .gear-spin-reverse {
+            animation: spin-reverse-slow 12s linear infinite;
+            transform-origin: center;
+        }
+
+        .gear-fast {
+            animation: spin-slow 3s linear infinite;
+        }
+
+        /* Dugmad i kartice */
+        .tech-card {
+            background: rgba(26, 36, 61, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(56, 189, 248, 0.18);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+        }
+
+        .option-btn {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            background: rgba(19, 27, 46, 0.9);
+        }
+
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            border-color: #38bdf8;
+            background: rgba(56, 189, 248, 0.12);
+            box-shadow: 0 4px 15px rgba(56, 189, 248, 0.15);
+        }
+
+        .option-btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .option-correct {
+            border-color: #22c55e !important;
+            background: rgba(34, 197, 94, 0.18) !important;
+            box-shadow: 0 0 20px rgba(34, 197, 94, 0.25) !important;
+        }
+
+        .option-wrong {
+            border-color: #ef4444 !important;
+            background: rgba(239, 68, 68, 0.18) !important;
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.25) !important;
+        }
+
+        @keyframes pulse-streak {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+
+        .streak-badge {
+            animation: pulse-streak 1.5s infinite;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+
+        .shake-anim {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b0f19;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #38bdf8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-sky-500 selection:text-white">
+
+    <!-- Pozadinski dekorativni zupčanici -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden opacity-10 z-0">
+        <svg class="w-96 h-96 -top-20 -left-20 absolute text-sky-400 gear-spin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 15.5A3.5 3.5 0 0 1 8.5 12 3.5 3.5 0 0 1 12 8.5a3.5 3.5 0 0 1 3.5 3.5 3.5 3.5 0 0 1-3.5 3.5m7.43-2.53c.04-.32.07-.64.07-.97 0-.33-.03-.66-.07-1l2.11-1.63c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.39-.31-.61-.22l-2.49 1c-.52-.39-1.06-.73-1.69-.98l-.37-2.65A.506.506 0 0 0 14 2h-4c-.25 0-.46.18-.5.42l-.37 2.65c-.63.25-1.17.59-1.69.98l-2.49-1c-.22-.09-.49 0-.61.22l-2 3.46c-.13.22-.07.49.12.64L4.57 11c-.04.34-.07.67-.07 1 0 .33.03.65.07.97l-2.11 1.66c-.19.15-.25.42-.12.64l2 3.46c.12.22.39.3.61.22l2.49-1.01c.52.4 1.06.74 1.69.99l.37 2.65c.04.24.25.42.5.42h4c.25 0 .46-.18.5-.42l.37-2.65c.63-.26 1.17-.59 1.69-.99l2.49 1.01c.22.08.49 0 .61-.22l2-3.46c.12-.22.07-.49-.12-.64l-2.11-1.66Z"/>
+        </svg>
+        <svg class="w-72 h-72 top-44 left-56 absolute text-orange-400 gear-spin-reverse" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 15.5A3.5 3.5 0 0 1 8.5 12 3.5 3.5 0 0 1 12 8.5a3.5 3.5 0 0 1 3.5 3.5 3.5 3.5 0 0 1-3.5 3.5m7.43-2.53c.04-.32.07-.64.07-.97 0-.33-.03-.66-.07-1l2.11-1.63c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.39-.31-.61-.22l-2.49 1c-.52-.39-1.06-.73-1.69-.98l-.37-2.65A.506.506 0 0 0 14 2h-4c-.25 0-.46.18-.5.42l-.37 2.65c-.63.25-1.17.59-1.69.98l-2.49-1c-.22-.09-.49 0-.61.22l-2 3.46c-.13.22-.07.49.12.64L4.57 11c-.04.34-.07.67-.07 1 0 .33.03.65.07.97l-2.11 1.66c-.19.15-.25.42-.12.64l2 3.46c.12.22.39.3.61.22l2.49-1.01c.52.4 1.06.74 1.69.99l.37 2.65c.04.24.25.42.5.42h4c.25 0 .46-.18.5-.42l.37-2.65c.63-.26 1.17-.59 1.69-.99l2.49 1.01c.22.08.49 0 .61-.22l2-3.46c.12-.22.07-.49-.12-.64l-2.11-1.66Z"/>
+        </svg>
+        <svg class="w-80 h-80 -bottom-16 -right-16 absolute text-sky-400 gear-spin-reverse" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 15.5A3.5 3.5 0 0 1 8.5 12 3.5 3.5 0 0 1 12 8.5a3.5 3.5 0 0 1 3.5 3.5 3.5 3.5 0 0 1-3.5 3.5m7.43-2.53c.04-.32.07-.64.07-.97 0-.33-.03-.66-.07-1l2.11-1.63c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.39-.31-.61-.22l-2.49 1c-.52-.39-1.06-.73-1.69-.98l-.37-2.65A.506.506 0 0 0 14 2h-4c-.25 0-.46.18-.5.42l-.37 2.65c-.63.25-1.17.59-1.69.98l-2.49-1c-.22-.09-.49 0-.61.22l-2 3.46c-.13.22-.07.49.12.64L4.57 11c-.04.34-.07.67-.07 1 0 .33.03.65.07.97l-2.11 1.66c-.19.15-.25.42-.12.64l2 3.46c.12.22.39.3.61.22l2.49-1.01c.52.4 1.06.74 1.69.99l.37 2.65c.04.24.25.42.5.42h4c.25 0 .46-.18.5-.42l.37-2.65c.63-.26 1.17-.59 1.69-.99l2.49 1.01c.22.08.49 0 .61-.22l2-3.46c.12-.22.07-.49-.12-.64l-2.11-1.66Z"/>
+        </svg>
+    </div>
+
+    <!-- Glavno zaglavlje -->
+    <header class="relative z-10 border-b border-slate-800/80 bg-slate-950/70 backdrop-blur-md">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+            <button onclick="goHome()" class="flex items-center gap-3 text-left group focus:outline-none">
+                <div class="relative flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-blue-700 shadow-lg shadow-sky-500/20 group-hover:scale-105 transition">
+                    <svg class="w-6 h-6 text-white gear-spin" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 15.5A3.5 3.5 0 0 1 8.5 12 3.5 3.5 0 0 1 12 8.5a3.5 3.5 0 0 1 3.5 3.5 3.5 3.5 0 0 1-3.5 3.5m7.43-2.53c.04-.32.07-.64.07-.97 0-.33-.03-.66-.07-1l2.11-1.63c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.39-.31-.61-.22l-2.49 1c-.52-.39-1.06-.73-1.69-.98l-.37-2.65A.506.506 0 0 0 14 2h-4c-.25 0-.46.18-.5.42l-.37 2.65c-.63.25-1.17.59-1.69.98l-2.49-1c-.22-.09-.49 0-.61.22l-2 3.46c-.13.22-.07.49.12.64L4.57 11c-.04.34-.07.67-.07 1 0 .33.03.65.07.97l-2.11 1.66c-.19.15-.25.42-.12.64l2 3.46c.12.22.39.3.61.22l2.49-1.01c.52.4 1.06.74 1.69.99l.37 2.65c.04.24.25.42.5.42h4c.25 0 .46-.18.5-.42l.37-2.65c.63-.26 1.17-.59 1.69-.99l2.49 1.01c.22.08.49 0 .61-.22l2-3.46c.12-.22.07-.49-.12-.64l-2.11-1.66Z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-tight">
+                        MAJSTOR <span class="text-sky-400">PRENOSNIKA</span> <span class="text-orange-500">SNAGE</span>
+                    </h1>
+                    <p class="text-xs text-slate-400 hidden sm:block">Interaktivni trening • 9 lekcija • 54 pitanja</p>
+                </div>
+            </button>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button id="soundToggleBtn" onclick="toggleSound()" title="Zvuk efekata" class="p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-sky-400 border border-slate-700 transition">
+                    <svg id="soundOnIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                    </svg>
+                    <svg id="soundOffIcon" class="w-5 h-5 hidden text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+                    </svg>
+                </button>
+                <button id="homeNavBtn" onclick="goHome()" class="hidden px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-xs sm:text-sm font-semibold text-slate-200 border border-slate-700 transition">
+                    ← Izbornik
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Glavni sadržaj -->
+    <main class="relative z-10 flex-grow max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- EKRAN 1: POČETNI MENI -->
+        <section id="homeScreen" class="space-y-8">
+            <!-- Hero baner -->
+            <div class="tech-card rounded-2xl p-6 sm:p-8 relative overflow-hidden">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                    <div class="space-y-3 max-w-2xl">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-500/30 text-sky-400 text-xs font-semibold uppercase tracking-wider">
+                            <span>⚙️ Mašinski elementi & Finomehanika</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-4xl font-extrabold text-white leading-tight">
+                            Savladaj svaku lekciju o <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-orange-400">mehaničkim prenosnicima</span>
+                        </h2>
+                        <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                            Svih 54 pitanja iz tvojih 9 lekcija pretvoreno u interaktivni izazov. Odaberi stil igre, skupljaj poene, gradi seriju tačnih odgovora (Combo) i provjeri koliko dobro poznaješ gradivo!
+                        </p>
+                    </div>
+
+                    <!-- Rekord kartica -->
+                    <div class="bg-slate-900/90 border border-slate-700/80 rounded-2xl p-4 sm:p-5 flex md:flex-col items-center justify-between md:justify-center gap-3 min-w-[170px]">
+                        <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Najbolji rezultat</span>
+                        <div class="flex items-baseline gap-1">
+                            <span id="highScoreDisplay" class="text-3xl font-extrabold font-mono-tech text-orange-400">0</span>
+                            <span class="text-xs text-slate-400">bod.</span>
+                        </div>
+                        <span id="masteredCountDisplay" class="text-xs text-sky-400 font-medium">0 / 54 savladano</span>
+                    </div>
+                </div>
+
+                <!-- Podešavanje pravila igre (Učenje vs Arkadni izazov) -->
+                <div class="mt-6 pt-6 border-t border-slate-700/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-2">Odaberi režim pravila:</span>
+                        <div class="inline-flex p-1 rounded-xl bg-slate-950/90 border border-slate-800">
+                            <button id="modeLearnBtn" onclick="setGameRuleMode('learn')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-sky-500 text-slate-950 shadow">
+                                📘 Mod za učenje (Bez ispadanja)
+                            </button>
+                            <button id="modeArcadeBtn" onclick="setGameRuleMode('arcade')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-slate-400 hover:text-white">
+                                🔥 Arkadni izazov (3 života + tajmer)
+                            </button>
+                        </div>
+                    </div>
+                    <p id="ruleModeDesc" class="text-xs text-slate-400 max-w-xs">
+                        U modu za učenje nema vremenskog ograničenja ni gubitka života — idealno za temeljito ponavljanje svih lekcija.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Glavni modovi igranja -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <button onclick="startQuiz('ordered')" class="tech-card rounded-2xl p-6 text-left hover:border-sky-400 transition group relative overflow-hidden">
+                    <div class="flex items-start justify-between">
+                        <div class="p-3 rounded-xl bg-sky-500/15 text-sky-400 group-hover:bg-sky-500 group-hover:text-slate-950 transition">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"/>
+                            </svg>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-sky-400 text-xs font-mono-tech font-bold">54 PITANJA</span>
+                    </div>
+                    <h3 class="mt-4 text-xl font-bold text-white group-hover:text-sky-400 transition">Sve lekcije redom</h3>
+                    <p class="mt-1 text-sm text-slate-400">Prođi kroz sva pitanja hronološki od 1. do 9. lekcije, rečenicu po rečenicu.</p>
+                </button>
+
+                <button onclick="startQuiz('random')" class="tech-card rounded-2xl p-6 text-left hover:border-orange-400 transition group relative overflow-hidden">
+                    <div class="flex items-start justify-between">
+                        <div class="p-3 rounded-xl bg-orange-500/15 text-orange-400 group-hover:bg-orange-500 group-hover:text-slate-950 transition">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                            </svg>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-orange-400 text-xs font-mono-tech font-bold">MIKS IZAZOV</span>
+                    </div>
+                    <h3 class="mt-4 text-xl font-bold text-white group-hover:text-orange-400 transition">Nasumični izazov (Sve lekcije)</h3>
+                    <p class="mt-1 text-sm text-slate-400">Sva 54 pitanja izmiješana nasumično. Pravi test spremnosti za kontrolni ili usmeni!</p>
+                </button>
+            </div>
+
+            <!-- Izbor pojedinačnih lekcija -->
+            <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                        <span class="w-2 h-6 rounded-full bg-orange-500 inline-block"></span>
+                        Ciljano vježbanje po lekcijama
+                    </h3>
+                    <span class="text-xs text-slate-400">Odaberi lekciju (1–9)</span>
+                </div>
+
+                <div id="lessonsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                    <!-- Dinamički popunjeno putem JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- EKRAN 2: AKTIVNI KVIZ -->
+        <section id="quizScreen" class="hidden space-y-5">
+            <!-- Gornji status bar kviza -->
+            <div class="tech-card rounded-2xl p-4 sm:p-5 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <!-- Brojač pitanja i lekcija -->
+                    <div class="flex items-center gap-2.5">
+                        <span id="questionCounterBadge" class="px-3 py-1 rounded-lg bg-sky-500/20 border border-sky-500/30 text-sky-400 font-mono-tech text-xs sm:text-sm font-bold">
+                            1 / 54
+                        </span>
+                        <span id="currentLessonBadge" class="text-xs sm:text-sm font-semibold text-slate-300 truncate max-w-[190px] sm:max-w-xs">
+                            1. Prenosnici snage
+                        </span>
+                    </div>
+
+                    <!-- Poeni, Streak i Životi -->
+                    <div class="flex items-center gap-3 sm:gap-4">
+                        <!-- Streak -->
+                        <div id="streakContainer" class="hidden items-center gap-1 px-2.5 py-1 rounded-lg bg-orange-500/20 border border-orange-500/40 text-orange-400 text-xs font-bold streak-badge">
+                            <span>🔥</span>
+                            <span id="streakValue">0</span>x
+                        </div>
+
+                        <!-- Životi (prikazuju se u arkadnom modu) -->
+                        <div id="livesContainer" class="hidden flex items-center gap-1" title="Preostali životi">
+                            <!-- Dinamički zupčanici/srca -->
+                        </div>
+
+                        <!-- Trenutni bodovi -->
+                        <div class="px-3 py-1 rounded-lg bg-slate-900 border border-slate-700 font-mono-tech text-xs sm:text-sm font-bold text-white">
+                            Bodovi: <span id="scoreValue" class="text-sky-400">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Traka napretka -->
+                <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+                    <div id="progressBar" class="h-full bg-gradient-to-r from-sky-500 to-orange-500 transition-all duration-300" style="width: 0%"></div>
+                </div>
+
+                <!-- Traka tajmera (samo za arkadni mod) -->
+                <div id="timerBarContainer" class="hidden space-y-1">
+                    <div class="flex justify-between text-[11px] font-mono-tech text-slate-400">
+                        <span>Preostalo vrijeme</span>
+                        <span id="timerText" class="text-orange-400 font-bold">25s</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden">
+                        <div id="timerBar" class="h-full bg-orange-500 transition-all duration-100" style="width: 100%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kartica pitanja -->
+            <div id="questionCard" class="tech-card rounded-2xl p-6 sm:p-8 space-y-6">
+                <div class="space-y-2">
+                    <span id="questionCodeTag" class="text-xs font-mono-tech text-orange-400 font-semibold">PITANJE 1.1</span>
+                    <h2 id="questionText" class="text-lg sm:text-2xl font-bold text-white leading-snug">
+                        Tekst pitanja ide ovdje...
+                    </h2>
+                </div>
+
+                <!-- Ponuđeni odgovori A, B, C -->
+                <div id="optionsContainer" class="space-y-3">
+                    <!-- Dinamički generisana dugmad -->
+                </div>
+
+                <!-- Povratna informacija nakon odgovora -->
+                <div id="feedbackBox" class="hidden rounded-xl p-4 sm:p-5 border transition-all">
+                    <div class="flex items-start gap-3">
+                        <div id="feedbackIcon" class="text-2xl mt-0.5">✅</div>
+                        <div class="space-y-1 flex-grow">
+                            <h4 id="feedbackTitle" class="font-bold text-base">Tačan odgovor!</h4>
+                            <p id="feedbackExplanation" class="text-sm text-slate-200 leading-relaxed"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dugme za sljedeće pitanje -->
+                <div class="flex justify-end pt-2">
+                    <button id="nextBtn" onclick="nextQuestion()" class="hidden w-full sm:w-auto px-6 py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg shadow-sky-500/25 transition flex items-center justify-center gap-2">
+                        <span id="nextBtnLabel">Sljedeće pitanje</span>
+                        <span>→</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- EKRAN 3: REZULTATI -->
+        <section id="resultScreen" class="hidden space-y-6">
+            <div class="tech-card rounded-2xl p-6 sm:p-8 text-center space-y-6">
+                <div id="resultBadgeIcon" class="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br from-sky-500/20 to-orange-500/20 border border-sky-400/40 flex items-center justify-center text-4xl">
+                    🏆
+                </div>
+
+                <div class="space-y-2">
+                    <span id="resultSubtitle" class="text-xs font-bold uppercase tracking-widest text-orange-400">Trening završen</span>
+                    <h2 id="resultTitle" class="text-2xl sm:text-4xl font-extrabold text-white">Odličan posao, Majstore!</h2>
+                    <p id="resultMessage" class="text-slate-300 text-sm sm:text-base max-w-xl mx-auto">
+                        Evo detaljnog pregleda tvog rezultata po lekcijama.
+                    </p>
+                </div>
+
+                <!-- Glavne brojke -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-3xl mx-auto">
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4">
+                        <span class="text-xs text-slate-400 block">Tačni odgovori</span>
+                        <span id="resCorrectCount" class="text-2xl font-extrabold font-mono-tech text-emerald-400">0/0</span>
+                    </div>
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4">
+                        <span class="text-xs text-slate-400 block">Uspješnost</span>
+                        <span id="resPercentage" class="text-2xl font-extrabold font-mono-tech text-sky-400">0%</span>
+                    </div>
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4">
+                        <span class="text-xs text-slate-400 block">Ukupno bodova</span>
+                        <span id="resTotalScore" class="text-2xl font-extrabold font-mono-tech text-orange-400">0</span>
+                    </div>
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4">
+                        <span class="text-xs text-slate-400 block">Najduži niz (Streak)</span>
+                        <span id="resMaxStreak" class="text-2xl font-extrabold font-mono-tech text-purple-400">0</span>
+                    </div>
+                </div>
+
+                <!-- Akcijska dugmad -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+                    <button id="retryWrongBtn" onclick="retryWrongQuestions()" class="hidden w-full sm:w-auto px-6 py-3.5 rounded-xl bg-orange-500 hover:bg-orange-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-orange-500/20 transition">
+                        🔁 Ponovi pogrešna pitanja (<span id="wrongCountBtn">0</span>)
+                    </button>
+                    <button onclick="restartSameQuiz()" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-sky-500/20 transition">
+                        🔄 Igraj ponovo isti mod
+                    </button>
+                    <button onclick="goHome()" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm border border-slate-700 transition">
+                        🏠 Povratak na lekcije
+                    </button>
+                </div>
+            </div>
+
+            <!-- Statistika po lekcijama -->
+            <div class="tech-card rounded-2xl p-6 space-y-4">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <span class="w-2 h-6 rounded-full bg-sky-400 inline-block"></span>
+                    Analiza po lekcijama
+                </h3>
+                <div id="lessonBreakdownList" class="space-y-3">
+                    <!-- Dinamički popunjeno -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Podnožje -->
+    <footer class="relative z-10 border-t border-slate-800/60 py-4 text-center text-xs text-slate-500">
+        Majstor Prenosnika Snage • Sva pitanja bazirana na tvojim lekcijama (1–9)
+    </footer>
+
+    <script>
+        // ==========================================
+        // BAZA SVIH 9 LEKCIJA I 54 PITANJA
+        // ==========================================
+        const LESSONS = [
+            { id: 1, title: "1. Prenosnici snage", short: "Prenosnici snage" },
+            { id: 2, title: "2. Neposredni prenosnici", short: "Neposredni prenosnici" },
+            { id: 3, title: "3. Frikcioni prenosnici i frikcioni točkovi", short: "Frikcioni prenosnici" },
+            { id: 4, title: "4. Prenos zupčanicima", short: "Prenos zupčanicima" },
+            { id: 5, title: "5. Jednostepeni i višestepeni zupčasti prenosnici", short: "Jednostepeni i višestepeni" },
+            { id: 6, title: "6. Prenosnici sa savitljivim vučnim elementom", short: "Savitljivi vučni element" },
+            { id: 7, title: "7. Elastični i remeni prenosnici", short: "Elastični i remeni" },
+            { id: 8, title: "8. Lančani prenosnici", short: "Lančani prenosnici" },
+            { id: 9, title: "9. Vrsta i oblikovanje lanaca", short: "Vrsta i oblikovanje lanaca" }
+        ];
+
+        const QUESTIONS_DB = [
+            // LEKCIJA 1 (6 pitanja)
+            {
+                id: "1.1", lesson: 1,
+                q: "Koji je zadatak prenosnika snage?",
+                options: [
+                    "Pretvaranje i vođenje mehaničke energije od izlaznog vratila pogonske mašine do mjesta gdje je neophodna (ulazno vratilo radne mašine)",
+                    "Isključivo povećanje broja obrtaja elektromotora bez promjene momenta",
+                    "Pretvaranje električne energije u toplotnu energiju u ležajevima"
+                ],
+                correctIndex: 0,
+                explanation: "Prenosnik snage prenosi i transformiše mehaničku energiju sa pogonske mašine (motor, turbina) na radnu mašinu."
+            },
+            {
+                id: "1.2", lesson: 1,
+                q: "Kada se radi o mehaničkim prenosnicima snage?",
+                options: [
+                    "Kada se veza između pogonskog i gonjenog vratila ostvaruje na mehaničkom principu",
+                    "Kada se veza ostvaruje isključivo hidrauličnim uljem pod visokim pritiskom",
+                    "Kada pogonsko i gonjeno vratilo nisu mehanički povezana"
+                ],
+                correctIndex: 0,
+                explanation: "Ako se veza između pogonskog i gonjenog vratila ostvaruje na mehaničkom principu, radi se o mehaničkim prenosnicima snage."
+            },
+            {
+                id: "1.3", lesson: 1,
+                q: "Na koja dva osnovna načina mehanički prenosnici prenose energiju (obrtni moment i ugaonu brzinu)?",
+                options: [
+                    "Prenos trenjem - prijanjanjem i prenos oblikom",
+                    "Prenos zračenjem i prenos magnetnim poljem",
+                    "Prenos kompresijom zraka i prenos toplinom"
+                ],
+                correctIndex: 0,
+                explanation: "Dva osnovna načina prenosa energije su prenos trenjem (prijanjanjem) i prenos oblikom."
+            },
+            {
+                id: "1.4", lesson: 1,
+                q: "Kako se mehanički prenosnici snage dijele zavisno od ustroja?",
+                options: [
+                    "Na neposredne prenosnike snage i posredne prenosnike",
+                    "Na otvorene prenosnike i zatvorene prenosnike",
+                    "Na ručne prenosnike i automatske prenosnike"
+                ],
+                correctIndex: 0,
+                explanation: "Zavisno od ustroja, mehanički prenosnici snage se dijele na neposredne i posredne prenosnike."
+            },
+            {
+                id: "1.5", lesson: 1,
+                q: "Koji su osnovni tipovi mehaničkih prenosnika?",
+                options: [
+                    "Frikcioni prenosnici, zupčasti, kaišni (remeni) i lančani",
+                    "Pužni, hidraulični, pneumatski i magnetni",
+                    "Remeni, lančani, kardanski i bregasti"
+                ],
+                correctIndex: 0,
+                explanation: "Četiri osnovna tipa mehaničkih prenosnika su: (1) frikcioni, (2) zupčasti, (3) kaišni/remeni i (4) lančani."
+            },
+            {
+                id: "1.6", lesson: 1,
+                q: "Šta prikazuje osnovna šema prenosa?",
+                options: [
+                    "Pogonska mašina → prenosnik (oslonci) → radna mašina",
+                    "Radna mašina → oslonci → pogonska mašina",
+                    "Prenosnik → pogonska mašina → oslonci"
+                ],
+                correctIndex: 0,
+                explanation: "Tok energije ide redom: Pogonska mašina → Prenosnik (sa osloncima) → Radna mašina."
+            },
+
+            // LEKCIJA 2 (2 pitanja)
+            {
+                id: "2.1", lesson: 2,
+                q: "Kako se ostvaruje prenošenje obrtnog momenta kod prenosnika snage pomoću frikcionih točkova i zupčanika?",
+                options: [
+                    "Neposrednim dodirom radnih površina frikcionih točkova ili zubaca zupčanika",
+                    "Preko savitljivog vučnog elementa na većem rastojanju",
+                    "Beskontaktnim magnetnim spregom"
+                ],
+                correctIndex: 0,
+                explanation: "Kod neposrednih prenosnika obrtni moment se prenosi direktnim (neposrednim) dodirom radnih površina ili zubaca."
+            },
+            {
+                id: "2.2", lesson: 2,
+                q: "Na šta se dijele neposredni prenosnici?",
+                options: [
+                    "Na frikcione i zupčaste",
+                    "Na lančane i remene",
+                    "Na jednostepene i višestepene"
+                ],
+                correctIndex: 0,
+                explanation: "Neposredni prenosnici se dijele na frikcione (prenos trenjem) i zupčaste (prenos oblikom)."
+            },
+
+            // LEKCIJA 3 (9 pitanja)
+            {
+                id: "3.1", lesson: 3,
+                q: "Šta predstavljaju frikcioni prenosnici?",
+                options: [
+                    "Točkove koji neposrednim dodirom svojih površina pretvaraju jedno kružno kretanje u drugo, ili kružno u pravolinijsko i obratno",
+                    "Zupčanike koji se spregnu bez ikakvog trenja",
+                    "Lance koji prenose snagu na velike udaljenosti"
+                ],
+                correctIndex: 0,
+                explanation: "Frikcioni prenosnici su točkovi koji neposrednim dodirom površina transformišu kružno u drugo kružno ili pravolinijsko kretanje."
+            },
+            {
+                id: "3.2", lesson: 3,
+                q: "Kako jedan frikcioni točak okreće drugi i u koju grupu prenosa spada ovaj način prenosa snage?",
+                options: [
+                    "Usljed pritiska silom (F) stvara se otpor trenja (Fμ), pa jedan točak okreće drugi; spada u neposredne, neprinudne prenose",
+                    "Usljed zubaca koji se zaključavaju; spada u posredne, prinudne prenose",
+                    "Usljed zračnog strujanja; spada u zatvorene prenose"
+                ],
+                correctIndex: 0,
+                explanation: "Pritisak silom F stvara otpor trenja Fμ, a pošto se klizanje ne može potpuno izbjeći, spada u neposredne, neprinudne prenose."
+            },
+            {
+                id: "3.3", lesson: 3,
+                q: "Kako se zovu vodeći i gonjeni točak?",
+                options: [
+                    "Točak koji prenosi kretanje je vodeći ili pogonski točak, a onaj na koji se prenosi je gonjeni točak",
+                    "Oba točka se uvijek zovu gonjeni točkovi",
+                    "Točak koji prima kretanje je uvijek vodeći točak"
+                ],
+                correctIndex: 0,
+                explanation: "Pogonski (vodeći) točak predaje kretanje, a gonjeni točak prima kretanje."
+            },
+            {
+                id: "3.4", lesson: 3,
+                q: "Kakav oblik imaju frikcioni točkovi kada su vratila paralelna, a kakav kada se sijeku?",
+                options: [
+                    "Cilindrični oblik kada su vratila paralelna, a konusni oblik kada se sijeku",
+                    "Konusni oblik kada su paralelna, a cilindrični kada se sijeku",
+                    "Uvijek sferni oblik bez obzira na položaj vratila"
+                ],
+                correctIndex: 0,
+                explanation: "Paralelna vratila zahtijevaju cilindrične frikcione točkove, dok vratila čije se ose sijeku zahtijevaju konusne točkove."
+            },
+            {
+                id: "3.5", lesson: 3,
+                q: "Kako je definisan prenosni odnos (i) obrtnih točkova?",
+                options: [
+                    "Kao odnos ugaonih brzina (i = ω1 / ω2 = n1 / n2), i to veće ugaone brzine prema manjoj",
+                    "Kao zbir prečnika oba točka",
+                    "Kao razlika broja obrtaja i sile pritiska"
+                ],
+                correctIndex: 0,
+                explanation: "Prenosni odnos i = ω1 / ω2 = n1 / n2 predstavlja odnos veće ugaone brzine prema manjoj."
+            },
+            {
+                id: "3.6", lesson: 3,
+                q: "Koja od navedenih stavki pripada prednostima frikcionih točkova?",
+                options: [
+                    "Elastičnost prenosa, klizanje točkova u slučaju udara i zaštita/uništavanje prenosa za vrijeme rada pri preopterećenju",
+                    "Potpuno stalan prenosni odnos bez ikakvog klizanja",
+                    "Nema opterećenja vratila i ležaja nikakvom silom"
+                ],
+                correctIndex: 0,
+                explanation: "Prednosti frikcionih točkova su elastičnost prenosa, proklizavanje pri udaru (što štiti mašinu) i mogućnost isključenja u radu."
+            },
+            {
+                id: "3.7", lesson: 3,
+                q: "Koja je jedna od negativnih osobina frikcionih točkova?",
+                options: [
+                    "Radne površine moraju biti pritisnute nekom silom, što opterećuje vratila i ležajeve, a prenosni odnos nije stalan zbog proklizavanja i dolazi do bržeg trošenja",
+                    "Ne mogu se koristiti kod presa i instrumenata",
+                    "Nemaju nikakvo trenje između dodirnih površina"
+                ],
+                correctIndex: 0,
+                explanation: "Potrebna je velika pritisna sila koja opterećuje vratila i ležajeve, prenosni odnos varira zbog klizanja i površine se brže troše."
+            },
+            {
+                id: "3.8", lesson: 3,
+                q: "Gdje se frikcioni točkovi najviše primjenjuju?",
+                options: [
+                    "Kod presa i instrumenata, kao i na mašinama gdje treba osigurati zaštitu od preopterećenja i ukopčavanje u toku rada",
+                    "Isključivo kod velikih brodskih pogona",
+                    "Samo u ručnim satovima sa zupčanicima"
+                ],
+                correctIndex: 0,
+                explanation: "Najčešća primjena je kod frikcionih presa, mjernih instrumenata i tamo gdje je potrebno ukopčavanje u toku rada."
+            },
+            {
+                id: "3.9", lesson: 3,
+                q: "Od kojih materijala se u pravilu izrađuju obrtni frikcioni točkovi?",
+                options: [
+                    "U pravilu od livenog gvožđa i materijala koji imaju veći koeficijent trenja u suprotnom smjeru sile pritiska između dodirnih površina",
+                    "Isključivo od stakla i keramike",
+                    "Samo od meke plastike bez metalnih jezgara"
+                ],
+                correctIndex: 0,
+                explanation: "Izrađuju se od livenog gvožđa i frikcionih obloga sa visokim koeficijentom trenja."
+            },
+
+            // LEKCIJA 4 (6 pitanja)
+            {
+                id: "4.1", lesson: 4,
+                q: "Šta omogućavaju zupčasti prenosi i kako se često prikazuju u finomehanici?",
+                options: [
+                    "Transformaciju rotacije pogonskog zupčanika u rotaciju gonjenog ili translatorno kretanje zubne letve; u finomehanici često šematski, jednim zamišljenim krugom dodirivanja",
+                    "Samo pravolinijsko kretanje bez rotacije; u finomehanici uvijek u 3D presjeku sa svim zubima",
+                    "Prenos snage na desetine metara preko elastičnog užeta"
+                ],
+                correctIndex: 0,
+                explanation: "Zupčasti prenosi transformišu rotaciju u rotaciju ili translatorno kretanje (zubna letva), a šematski se crtaju kinematskim krugovima."
+            },
+            {
+                id: "4.2", lesson: 4,
+                q: "Od čega je uslovljen oblik tijela zupčanika?",
+                options: [
+                    "Međusobnim položajem pogonskog i gonjenog vratila (ugao θ)",
+                    "Bojom podmazivanja na zupcima",
+                    "Dužinom pogonskog motora"
+                ],
+                correctIndex: 0,
+                explanation: "Međusobni položaj osa pogonskog i gonjenog vratila (ugao θ) određuje oblik tijela zupčanika."
+            },
+            {
+                id: "4.3", lesson: 4,
+                q: "Kakvi mogu biti međusobni položaji osa vratila kod zupčastih prenosnika?",
+                options: [
+                    "Ose su paralelne, sijeku se ili se mimoilaze",
+                    "Ose su uvijek pod uglom od 45 stepeni",
+                    "Ose se uvijek sijeku pod pravim uglom"
+                ],
+                correctIndex: 0,
+                explanation: "Ose vratila mogu biti: a) paralelne, b) da se sijeku, v) da se mimoilaze."
+            },
+            {
+                id: "4.4", lesson: 4,
+                q: "Kako se dijele zupčasti prenosnici u zavisnosti od oblika tijela zupčanika i položaja osa vratila?",
+                options: [
+                    "Sa cilindričnim vanjskim ozubljenjem, sa cilindričnim unutrašnjim ozubljenjem, konusni, vijčani i pužni",
+                    "Samo na ravne i kose zupčanike",
+                    "Na remene, lančane i frikcione"
+                ],
+                correctIndex: 0,
+                explanation: "Razlikujemo 5 vrsta: cilindrične sa vanjskim ozubljenjem, cilindrične sa unutrašnjim ozubljenjem, konusne, vijčane i pužne."
+            },
+            {
+                id: "4.5", lesson: 4,
+                q: "Kako zubi mogu biti oblikovani prema obliku uzdužne linije ivice zupčanika?",
+                options: [
+                    "Ravni zubi, kosi zubi, strelasti i lučni",
+                    "Trouglasti, kvadratni i šestougaoni",
+                    "Šuplji i puni"
+                ],
+                correctIndex: 0,
+                explanation: "Prema obliku uzdužne linije boka zuba, zubi mogu biti ravni, kosi, strelasti i lučni."
+            },
+            {
+                id: "4.6", lesson: 4,
+                q: "Koji zupčanici se većinom koriste u prenosnicima finomehaničkih uređaja i zašto?",
+                options: [
+                    "Zupčanici sa ravnim zubima, jer su najjednostavniji i najpovoljniji za serijsku proizvodnju",
+                    "Isključivo strelasti zupčanici zbog najsloženije izrade",
+                    "Pužni zupčanici sa promjenjivim korakom"
+                ],
+                correctIndex: 0,
+                explanation: "Zupčanici sa ravnim zubima su najjednostavniji i najjeftiniji za masovnu/serijsku proizvodnju u finomehanici."
+            },
+
+            // LEKCIJA 5 (10 pitanja)
+            {
+                id: "5.1", lesson: 5,
+                q: "Na koje dvije osnovne grupe se dijele zupčasti prenosnici?",
+                options: [
+                    "Na jednostavne i složene",
+                    "Na otvorene i zatvorene",
+                    "Na lake i teške"
+                ],
+                correctIndex: 0,
+                explanation: "Zupčasti prenosnici se dijele na jednostavne i složene."
+            },
+            {
+                id: "5.2", lesson: 5,
+                q: "Po čemu se razlikuju jednostavni i složeni zupčasti prenosnici?",
+                options: [
+                    "Jednostavni imaju stalan položaj osa vratila, dok kod složenih bar jedno vratilo izvodi složeno kretanje (rotira oko svoje ose i istovremeno se kreće po kružnici)",
+                    "Jednostavni imaju samo jedan zupčanik, a složeni stotinu",
+                    "Kod složenih nijedno vratilo ne rotira"
+                ],
+                correctIndex: 0,
+                explanation: "Kod jednostavnih su ose vratila nepomične u prostoru, dok kod složenih bar jedno vratilo obilazi oko druge ose."
+            },
+            {
+                id: "5.3", lesson: 5,
+                q: "Šta označavaju 1, 2, 3 i a na šemi zupčastog prenosnika?",
+                options: [
+                    "1 - pogonski zupčanik, 2 - međuzupčanik, 3 - gonjeni zupčanik, a - međuosovinsko rastojanje",
+                    "1 - osovina, 2 - ležaj, 3 - remen, a - snaga",
+                    "1 - motor, 2 - kočnica, 3 - spojnica, a - prečnik"
+                ],
+                correctIndex: 0,
+                explanation: "Na šemi su: 1 pogonski zupčanik, 2 međuzupčanik, 3 gonjeni zupčanik, a oznaka 'a' je međuosovinsko rastojanje."
+            },
+            {
+                id: "5.4", lesson: 5,
+                q: "Na šta se dijele jednostavni zupčasti prenosnici?",
+                options: [
+                    "Na jednostepene reduktore i višestepene reduktore",
+                    "Na planetarne i diferencijalne",
+                    "Na frikcione i elastične"
+                ],
+                correctIndex: 0,
+                explanation: "Jednostavni zupčasti prenosnici dijele se na jednostepene i višestepene reduktore."
+            },
+            {
+                id: "5.5", lesson: 5,
+                q: "Na šta se dijele složeni zupčasti prenosnici?",
+                options: [
+                    "Na planetarne sa jednostepenim kretanjem i diferencijalne sa dvostepenim kretanjem",
+                    "Na ravne i kose",
+                    "Na otvorene i zatvorene"
+                ],
+                correctIndex: 0,
+                explanation: "Složeni prenosnici se dijele na planetarne (jednostepeno kretanje) i diferencijalne (dvostepeno kretanje)."
+            },
+            {
+                id: "5.6", lesson: 5,
+                q: "Koliko stepeni redukcije prenosnog odnosa imaju jednostepeni zupčasti prenosnici?",
+                options: [
+                    "Jedan stepen redukcije prenosnog odnosa",
+                    "Tačno tri stepena redukcije",
+                    "Nula stepeni redukcije"
+                ],
+                correctIndex: 0,
+                explanation: "Samo ime kaže — jednostepeni zupčasti prenosnici imaju jedan stepen redukcije prenosnog odnosa."
+            },
+            {
+                id: "5.7", lesson: 5,
+                q: "Kojim izrazom se računa prenosni odnos redukcije jednostepenog prenosa?",
+                options: [
+                    "i = ω1 / ω2",
+                    "i = ω1 + ω2",
+                    "i = ω2 - ω1"
+                ],
+                correctIndex: 0,
+                explanation: "Prenosni odnos redukcije računa se kao količnik ulazne i izlazne ugaone brzine: i = ω1 / ω2."
+            },
+            {
+                id: "5.8", lesson: 5,
+                q: "Kakav uticaj ima međuzupčanik?",
+                options: [
+                    "Nema uticaj na obrtni momenat, nego mijenja smjer rotacije gonjenog u odnosu na pogonski zupčanik",
+                    "Udvostručuje obrtni momenat i smanjuje broj zuba",
+                    "Zaustavlja gonjeni zupčanik"
+                ],
+                correctIndex: 0,
+                explanation: "Međuzupčanik ne mijenja vrijednost prenosnog odnosa niti obrtnog momenta, već služi za promjenu smjera obrtanja."
+            },
+            {
+                id: "5.9", lesson: 5,
+                q: "Čemu je jednak ukupan prenosni odnos kod višestepenog/složenog sklopa?",
+                options: [
+                    "Proizvodu pojedinačnih prenosnih odnosa: i14 = (ω1/ω4) = (ω1/ω2)·(ω3/ω4) = (z2/z1)·(z4/z3)",
+                    "Zbiru svih brojeva zuba",
+                    "Razlici ugaonih brzina prvog i posljednjeg vratila"
+                ],
+                correctIndex: 0,
+                explanation: "Ukupni prenosni odnos višestepenog prenosnika jednak je proizvodu prenosnih odnosa svakog pojedinačnog stepena."
+            },
+            {
+                id: "5.10", lesson: 5,
+                q: "Šta su u osnovi višestepeni zupčasti prenosnici?",
+                options: [
+                    "Zupčasti sklopovi koji imaju više stepeni redukcije prenosnog odnosa",
+                    "Sklopovi bez ikakve redukcije brzine",
+                    "Uređaji koji rade samo na principu trenja užeta"
+                ],
+                correctIndex: 0,
+                explanation: "Višestepeni prenosnici su zupčasti sklopovi sa dva ili više stepeni redukcije prenosnog odnosa."
+            },
+
+            // LEKCIJA 6 (7 pitanja)
+            {
+                id: "6.1", lesson: 6,
+                q: "Gdje se prvenstveno koriste prenosnici sa savitljivim vučnim elementom?",
+                options: [
+                    "Tamo gdje su vratila razmaknuta ili se radi o složenom prostornom rasporedu pa se drugi oblik prenosnika ne može upotrijebiti",
+                    "Samo kada su vratila na nultom rastojanju jedno od drugog",
+                    "Isključivo kod krutih sprega bez savijanja"
+                ],
+                correctIndex: 0,
+                explanation: "Koriste se kada su vratila na većem rastojanju ili imaju složen prostorni raspored."
+            },
+            {
+                id: "6.2", lesson: 6,
+                q: "Koje vrste ovih prenosnika se razlikuju?",
+                options: [
+                    "Otvoreni prenos i zatvoreni prenos",
+                    "Paralelni i ukršteni prenos",
+                    "Hidraulični i pneumatski prenos"
+                ],
+                correctIndex: 0,
+                explanation: "Razlikuju se otvoreni prenos (vučni element ima krajeve) i zatvoreni prenos (beskonačna petlja)."
+            },
+            {
+                id: "6.3", lesson: 6,
+                q: "Šta se koristi kao savitljivi vučni element?",
+                options: [
+                    "Užad, nit, remen, uže (konopac) i lanac",
+                    "Krute čelične šipke i blokovi",
+                    "Staklene cijevi"
+                ],
+                correctIndex: 0,
+                explanation: "Kao savitljivi vučni elementi koriste se: užad, nit, remen, uže (konopac) i lanac."
+            },
+            {
+                id: "6.4", lesson: 6,
+                q: "Od čega zavisi izbor vučnog elementa i šta se koristi za male, a šta za veće snage?",
+                options: [
+                    "Od zadatka i veličine obodne sile; za male snage plastične mase, a za veće čelične niti integrisane unutar vučnog elementa",
+                    "Samo od boje remenice; uvijek se koristi plastika",
+                    "Od broja ležajeva na kućištu"
+                ],
+                correctIndex: 0,
+                explanation: "Za male snage koriste se plastične mase, dok se za veće obodne sile ugrađuju čelične niti unutar vučnog elementa."
+            },
+            {
+                id: "6.5", lesson: 6,
+                q: "Kakva užad se koriste za izuzetno zahtjevne prenose i čemu služi veliki broj niti?",
+                options: [
+                    "Čelična užad sa preko 100 niti, plastificirana spolja radi zaštite od korozije i habanja; veliki broj niti daje trajnu sposobnost na zatezanje i savijanje pod opterećenjem na malom rastojanju",
+                    "Pamučna užad sa jednom niti bez zaštite",
+                    "Bakrene žice za niski napon"
+                ],
+                correctIndex: 0,
+                explanation: "Preko 100 čeličnih niti omogućava savijanje na malim radijusima bez pucanja, a plastifikacija štiti od korozije i habanja."
+            },
+            {
+                id: "6.6", lesson: 6,
+                q: "Od čega zavisi oblik remenice i čemu mora odgovarati presjek utora?",
+                options: [
+                    "Zavisi od izabranog vučnog elementa; presjek utora mora odgovarati obliku vučnog elementa i osigurati povoljno trenje uz pažnju na moguće proklizavanje",
+                    "Zavisi isključivo od dužine prostorije",
+                    "Presjek utora mora biti uvijek pravougaon bez obzira na oblik vučnog elementa"
+                ],
+                correctIndex: 0,
+                explanation: "Presjek utora (žlijeba) remenice mora tačno odgovarati poprečnom presjeku vučnog elementa radi povoljnog trenja."
+            },
+            {
+                id: "6.7", lesson: 6,
+                q: "Koja je osnovna podjela zatvorenih prenosnika sa savitljivim vučnim elementom?",
+                options: [
+                    "Prenosnici sa elastičnim vučnim elementom, prenosnici sa zupčastim remenom i lančani prenosnici",
+                    "Prenosnici sa pužnim vijkom i konusnim zupčanicima",
+                    "Samo frikcioni točkovi"
+                ],
+                correctIndex: 0,
+                explanation: "Zatvoreni prenosnici sa savitljivim vučnim elementom dijele se na: elastične, sa zupčastim remenom i lančane."
+            },
+
+            // LEKCIJA 7 (7 pitanja)
+            {
+                id: "7.1", lesson: 7,
+                q: "Gdje se elastični prenosnici najčešće upotrebljavaju?",
+                options: [
+                    "Tamo gdje se obrtno kretanje prenosi na jedno ili više vratila na veću udaljenost (npr. okrugli gumeni remen)",
+                    "Samo kod teških rudarskih drobilica na kratkom rastojanju",
+                    "Tamo gdje nema nikakvog obrtnog kretanja"
+                ],
+                correctIndex: 0,
+                explanation: "Elastični prenosnici (npr. okrugli gumeni remen) prenose obrtno kretanje na jedno ili više vratila na veću udaljenost."
+            },
+            {
+                id: "7.2", lesson: 7,
+                q: "Koji su tipični primjeri primjene elastičnih prenosnika?",
+                options: [
+                    "Pomjeranje kazaljke instrumenta, rotacija magnetofonske trake, pozicioniranje pisaće glave štampača itd.",
+                    "Prenos snage lokomotive na šine",
+                    "Podizanje tereta dizalicom od više tona"
+                ],
+                correctIndex: 0,
+                explanation: "Koriste se u finomehanici: kod pokazivača instrumenata, magnetofona i glava štampača."
+            },
+            {
+                id: "7.3", lesson: 7,
+                q: "Šta označavaju 1, 2 i 3 na datoj šemi elastičnog prenosnika?",
+                options: [
+                    "1 - pogonski član, 2 - pokazivač, 3 - vučni element",
+                    "1 - lančanik, 2 - zupčanik, 3 - ležaj",
+                    "1 - osovina, 2 - kočnica, 3 - kućište"
+                ],
+                correctIndex: 0,
+                explanation: "Na šemi su označeni: 1 - pogonski član, 2 - pokazivač (kazaljka), 3 - vučni element."
+            },
+            {
+                id: "7.4", lesson: 7,
+                q: "Kako prenosnik sa zupčastim remenom osigurava prenos kretanja i gdje se upotrebljava?",
+                options: [
+                    "Svojim oblikom (ulaskom zubi zupčastog remena u udubljenja zubne remenice); koristi se kada se traži prenos na veću udaljenost u taktu i bez proklizavanja",
+                    "Isključivo klizanjem glatkog remena po glatkom valjku",
+                    "Samo uz obavezno proklizavanje"
+                ],
+                correctIndex: 0,
+                explanation: "Zupčasti remen prenosi kretanje oblikom (zahvatom zubaca), pa osigurava sinhroni rad u taktu bez proklizavanja."
+            },
+            {
+                id: "7.5", lesson: 7,
+                q: "Koje su prednosti prenosnika sa zupčastim remenom?",
+                options: [
+                    "Nema proklizavanja, rad je tih, nema potrebe za održavanjem osim propisane zamjene remena, prenosi velike obimne sile uz mali prednapon P, malo opterećenje ležajeva i visok stepen iskorištenja",
+                    "Veliko proklizavanje, velika buka i stalno podmazivanje uljem",
+                    "Visoko opterećenje ležajeva i nizak stepen iskorištenja"
+                ],
+                correctIndex: 0,
+                explanation: "Zupčasti remen spaja najbolje osobine remena i zupčanika: tih rad, bez klizanja, mali prednapon i visoka efikasnost."
+            },
+            {
+                id: "7.6", lesson: 7,
+                q: "Koji je nedostatak prenosnika sa zupčastim remenom?",
+                options: [
+                    "Što nisu standardizovani",
+                    "Što se ne mogu koristiti nigdje osim u laboratoriji",
+                    "Što uvijek proklizavaju"
+                ],
+                correctIndex: 0,
+                explanation: "Glavni navedeni nedostatak prenosnika sa zupčastim remenom je to što nisu standardizovani."
+            },
+            {
+                id: "7.7", lesson: 7,
+                q: "Gdje imaju najveću primjenu prenosnici sa zupčastim remenom?",
+                options: [
+                    "U informatičkoj opremi i auto-industriji",
+                    "Samo u poljoprivredi i stočarstvu",
+                    "Isključivo u brodogradnji"
+                ],
+                correctIndex: 0,
+                explanation: "Najširu primjenu imaju u informatičkoj opremi (štampači, skeneri) i automobilskoj industriji (zupčasti remen motora)."
+            },
+
+            // LEKCIJA 8 (7 pitanja)
+            {
+                id: "8.1", lesson: 8,
+                q: "Od čega se obično sastoji lančani prenosnik i šta je moguće u određenim slučajevima?",
+                options: [
+                    "Obično od lanca i dva lančanika — pogonskog i gonjenog, a u određenim slučajevima od jednog pogonskog i više gonjenih lančanika",
+                    "Uvijek od deset pogonskih lančanika i nijednog gonjenog",
+                    "Samo od jednog glatkog točka bez lanaca"
+                ],
+                correctIndex: 0,
+                explanation: "Osnovu čine lanac, pogonski i gonjeni lančanik, a jedan pogonski lančanik može pogoniti i više gonjenih."
+            },
+            {
+                id: "8.2", lesson: 8,
+                q: "Kako se ostvaruje prenos snage kod lančanog prenosnika?",
+                options: [
+                    "Tako da se lanac namjesti preko lančanika da zupci uđu između članaka i prenose kretanje",
+                    "Trenjem glatke trake o glatku površinu",
+                    "Pomoću tečnosti pod pritiskom"
+                ],
+                correctIndex: 0,
+                explanation: "Prenos se ostvaruje oblikom — zupci lančanika ulaze u otvore između članaka lanca."
+            },
+            {
+                id: "8.3", lesson: 8,
+                q: "Gdje se primjenjuje prenos lancem?",
+                options: [
+                    "Na mjestima gdje nije moguće ostvariti prenos zupčanicima, a pogodan je umjesto remenih prenosnika",
+                    "Samo tamo gdje se zahtijeva bešuman rad pri desetinama hiljada obrtaja",
+                    "Isključivo unutar elektronskih čipova"
+                ],
+                correctIndex: 0,
+                explanation: "Koristi se kada su vratila predaleko za zupčanike, a traži se prenos bez proklizavanja (gdje remen nije pogodan)."
+            },
+            {
+                id: "8.4", lesson: 8,
+                q: "Koju prednost ima lančani prenos u poređenju sa zupčanicima?",
+                options: [
+                    "Može se primijeniti na veće razmake vratila, gdje bi zupčanici bili glomazni",
+                    "Uvijek je lakši od tanke žice",
+                    "Ne zahtijeva nikakav kontakt sa lančanikom"
+                ],
+                correctIndex: 0,
+                explanation: "Na velikim međuosovinskim rastojanjima zupčanici bi bili ogromni i teški, dok lanac to rješava jednostavno."
+            },
+            {
+                id: "8.5", lesson: 8,
+                q: "Koje osobine i prednosti su navedene za lančani prenosnik?",
+                options: [
+                    "Osjetljiv je na vlagu, povišenu temperaturu, prašinu i promjenu osnog razmaka, ali dobro podnosi udarna opterećenja, pogodan je za jake prenosne odnose i velike snage i malo opterećuje vratila",
+                    "Potpuno je imun na sve spoljne uticaje i jako opterećuje vratila",
+                    "Ne može podnijeti nikakva udarna opterećenja"
+                ],
+                correctIndex: 0,
+                explanation: "Dobro podnosi udare, prenosi velike snage uz malo opterećenje vratila, ali je osjetljiv na vlagu, prašinu i promjenu osnog razmaka."
+            },
+            {
+                id: "8.6", lesson: 8,
+                q: "Koji je glavni nedostatak lanca i zašto se izbjegava za veći broj obrtaja (n > 100 /min)?",
+                options: [
+                    "Vremenom se istegne pa se povećava korak lanca, lanci lošije nasjedaju i zupci se izjedaju, uz šumove i udare",
+                    "Lako se topi na sobnoj temperaturi",
+                    "Previše je lagan pa ne može da se zategne"
+                ],
+                correctIndex: 0,
+                explanation: "Zbog habanja zglobova lanac se isteže (raste korak), lošije naliježe na zupce i stvara buku i udare pri većim brzinama."
+            },
+            {
+                id: "8.7", lesson: 8,
+                q: "Od kojih materijala se izrađuju lanci i gdje se primjenjuju?",
+                options: [
+                    "Od ugljeničnih i legiranih čelika za cementaciju i poboljšanje; kod poljoprivrednih mašina (traktora, kombajna…), šljunkara, motocikala, alatnih, transportnih i tekstilnih mašina",
+                    "Od drveta i kartona; u kancelarijskim stolicama",
+                    "Od čistog zlata; u medicinskoj dijagnostici"
+                ],
+                correctIndex: 0,
+                explanation: "Izrađuju se od čelika za cementaciju i poboljšanje, a koriste se u poljoprivredi, motociklima, transportnim i alatnim mašinama."
+            },
+
+            // LEKCIJA 9 (6 pitanja)
+            {
+                id: "9.1", lesson: 9,
+                q: "Koji lanci se upotrebljavaju za prenos snage i koje vrste mogu biti?",
+                options: [
+                    "Zglobni lanci: valjkasti, čaurasti, zglobni, zupčasti i evartovi lanci",
+                    "Samo gumeni i platneni lanci",
+                    "Isključivo zavareni lanci bez zglobova"
+                ],
+                correctIndex: 0,
+                explanation: "Za prenos snage koriste se zglobni lanci koji se dijele na: valjkaste, čauraste, zglobne, zupčaste i evartove."
+            },
+            {
+                id: "9.2", lesson: 9,
+                q: "Kako se izrađuju valjkasti lanci i od čega se sastoje?",
+                options: [
+                    "Kao jednoredni, dvoredni i troredni; sastoje se iz članaka, pri čemu valjak spaja pločice, a unutrašnje pločice i valjci se kreću u spregu sa spoljnim pločicama",
+                    "Samo kao četvororedni od plastike",
+                    "Bez ikakvih pločica i osovinica"
+                ],
+                correctIndex: 0,
+                explanation: "Valjkasti lanci mogu biti jednoredni, dvoredni i troredni, a obrtni valjak smanjuje trenje pri dodiru sa zubom lančanika."
+            },
+            {
+                id: "9.3", lesson: 9,
+                q: "Od čega se sastoje čaurasti lanci i kakve su im osobine?",
+                options: [
+                    "Od spoljnih, unutrašnjih i dva tipa spojnih članaka; nemaju obrtni valjak pa se javlja klizanje i habanje između čaure i zuba; proizvode se kao jednoredni",
+                    "Imaju dupli obrtni valjak i nemaju nikakvo trenje",
+                    "Izrađuju se isključivo kao petoredni"
+                ],
+                correctIndex: 0,
+                explanation: "Čaurasti lanci nemaju spoljašnji obrtni valjak, zbog čega dolazi do direktnog klizanja i većeg habanja između čaure i zuba."
+            },
+            {
+                id: "9.4", lesson: 9,
+                q: "Od čega se sastoje zglobni lanci i za šta se primjenjuju?",
+                options: [
+                    "Od većeg broja pločica, izvode se kao jednoredni i primjenjuju se za male brzine i opterećenja",
+                    "Od jednog komada gume za ekstremne brzine",
+                    "Samo za teška rudarska postrojenja sa ogromnim brzinama"
+                ],
+                correctIndex: 0,
+                explanation: "Zglobni lanci imaju više pločica, izvode se kao jednoredni i služe za manje brzine i manja opterećenja."
+            },
+            {
+                id: "9.5", lesson: 9,
+                q: "Od čega se sastoje zupčasti lanci i kakav rad imaju?",
+                options: [
+                    "Od ploča zupčastog oblika (ponekad sa pločicama za vođenje); teži su u poređenju sa drugim lancima i zbog toga imaju mirniji rad",
+                    "Od tankih niti bez zuba i imaju najbučniji rad",
+                    "Od okruglih prstenova bez ikakve težine"
+                ],
+                correctIndex: 0,
+                explanation: "Zupčasti lanci su sastavljeni od zupčastih lamela (ploča), teži su od ostalih lanaca, ali imaju znatno mirniji i tiši rad."
+            },
+            {
+                id: "9.6", lesson: 9,
+                q: "Kako je građen i gdje se upotrebljava evartov lanac?",
+                options: [
+                    "Sastoji se od pravougaonih karika sa kukama za spajanje, rastavljiv je u konstrukciji, postavlja se tako da su otvori kuka na spoljnoj strani i koristi se za grube prenose kod poljoprivrednih mašina i u rudarstvu",
+                    "Sastoji se od sitnih iglica i koristi se samo u satovima",
+                    "Nije rastavljiv i koristi se isključivo u avionima"
+                ],
+                correctIndex: 0,
+                explanation: "Evartov lanac ima rastavljive karike sa kukama (otvori kuka idu prema spolja) i koristi se za grube pogone u poljoprivredi i rudarstvu."
+            }
+        ];
+
+        // ==========================================
+        // STANJE IGRE I AUDIO SINTETIZATOR
+        // ==========================================
+        let state = {
+            ruleMode: 'learn', // 'learn' | 'arcade'
+            soundEnabled: true,
+            currentQuizQuestions: [],
+            currentIndex: 0,
+            score: 0,
+            streak: 0,
+            maxStreak: 0,
+            lives: 3,
+            answered: false,
+            wrongQuestions: [],
+            lessonStats: {},
+            lastModeConfig: null,
+            timerInterval: null,
+            timeLeft: 25,
+            highScore: parseInt(localStorage.getItem('mps_highscore') || '0'),
+            masteredIds: JSON.parse(localStorage.getItem('mps_mastered') || '[]')
+        };
+
+        // Web Audio API za čiste zvučne efekte bez eksternih fajlova
+        let audioCtx = null;
+        function playTone(type) {
+            if (!state.soundEnabled) return;
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+
+                if (type === 'correct') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now); // C5
+                    osc.frequency.setValueAtTime(659.25, now + 0.08); // E5
+                    osc.frequency.setValueAtTime(783.99, now + 0.16); // G5
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+                    osc.start(now);
+                    osc.stop(now + 0.35);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.linearRampToValueAtTime(140, now + 0.25);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                } else if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(440, now);
+                    gain.gain.setValueAtTime(0.06, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+                    osc.start(now);
+                    osc.stop(now + 0.07);
+                } else if (type === 'finish') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.1);
+                    osc.frequency.setValueAtTime(783.99, now + 0.2);
+                    osc.frequency.setValueAtTime(1046.50, now + 0.3);
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+                    osc.start(now);
+                    osc.stop(now + 0.55);
+                }
+            } catch (e) {
+                // Ignoriši ako pretraživač blokira zvuk prije interakcije
+            }
+        }
+
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            document.getElementById('soundOnIcon').classList.toggle('hidden', !state.soundEnabled);
+            document.getElementById('soundOffIcon').classList.toggle('hidden', state.soundEnabled);
+            if (state.soundEnabled) playTone('click');
+        }
+
+        // ==========================================
+        // POMOĆNE FUNKCIJE ZA MIJEŠANJE
+        // ==========================================
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // Pripremi pitanje sa nasumično izmiješanim odgovorima A, B, C
+        function prepareQuestion(rawQ) {
+            const indexedOptions = rawQ.options.map((text, idx) => ({
+                text,
+                isCorrect: idx === rawQ.correctIndex
+            }));
+            const shuffled = shuffleArray(indexedOptions);
+            return {
+                ...rawQ,
+                shuffledOptions: shuffled
+            };
+        }
+
+        // ==========================================
+        // INICIJALIZACIJA POČETNOG EKRANA
+        // ==========================================
+        function renderHome() {
+            document.getElementById('highScoreDisplay').textContent = state.highScore;
+            document.getElementById('masteredCountDisplay').textContent = `${state.masteredIds.length} / ${QUESTIONS_DB.length} savladano`;
+
+            const grid = document.getElementById('lessonsGrid');
+            grid.innerHTML = '';
+
+            LESSONS.forEach(lesson => {
+                const lessonQuestions = QUESTIONS_DB.filter(q => q.lesson === lesson.id);
+                const masteredInLesson = lessonQuestions.filter(q => state.masteredIds.includes(q.id)).length;
+                const pct = Math.round((masteredInLesson / lessonQuestions.length) * 100);
+
+                const btn = document.createElement('button');
+                btn.onclick = () => startQuiz('lesson', lesson.id);
+                btn.className = "tech-card rounded-xl p-4 text-left hover:border-sky-400 transition group flex flex-col justify-between gap-3";
+                btn.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-700 text-sky-400 font-mono-tech text-xs font-bold">
+                            LEKCIJA ${lesson.id}
+                        </span>
+                        <span class="text-xs font-mono-tech text-slate-400">${lessonQuestions.length} pit.</span>
+                    </div>
+                    <h4 class="font-bold text-sm sm:text-base text-slate-100 group-hover:text-sky-400 transition leading-snug">
+                        ${lesson.short}
+                    </h4>
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-[11px] text-slate-400">
+                            <span>Savladano</span>
+                            <span class="font-mono-tech text-slate-300">${masteredInLesson}/${lessonQuestions.length}</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden">
+                            <div class="h-full bg-emerald-500 transition-all duration-300" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(btn);
+            });
+        }
+
+        function setGameRuleMode(mode) {
+            playTone('click');
+            state.ruleMode = mode;
+            const learnBtn = document.getElementById('modeLearnBtn');
+            const arcadeBtn = document.getElementById('modeArcadeBtn');
+            const desc = document.getElementById('ruleModeDesc');
+
+            if (mode === 'learn') {
+                learnBtn.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-sky-500 text-slate-950 shadow";
+                arcadeBtn.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-slate-400 hover:text-white";
+                desc.textContent = "U modu za učenje nema vremenskog ograničenja ni gubitka života — idealno za temeljito ponavljanje svih lekcija.";
+            } else {
+                arcadeBtn.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-orange-500 text-slate-950 shadow";
+                learnBtn.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-slate-400 hover:text-white";
+                desc.textContent = "Arkadni izazov: Imaš 3 života i 25 sekundi po pitanju! Brzi odgovori i duge serije donose bonus poene.";
+            }
+        }
+
+        // ==========================================
+        // POKRETANJE I TOK KVIZA
+        // ==========================================
+        function startQuiz(type, lessonId = null, customList = null) {
+            playTone('click');
+            clearInterval(state.timerInterval);
+
+            state.lastModeConfig = { type, lessonId };
+            let sourceQuestions = [];
+
+            if (customList) {
+                sourceQuestions = customList;
+            } else if (type === 'ordered') {
+                sourceQuestions = [...QUESTIONS_DB];
+            } else if (type === 'random') {
+                sourceQuestions = shuffleArray(QUESTIONS_DB);
+            } else if (type === 'lesson') {
+                sourceQuestions = QUESTIONS_DB.filter(q => q.lesson === lessonId);
+            }
+
+            state.currentQuizQuestions = sourceQuestions.map(prepareQuestion);
+            state.currentIndex = 0;
+            state.score = 0;
+            state.streak = 0;
+            state.maxStreak = 0;
+            state.lives = 3;
+            state.answered = false;
+            state.wrongQuestions = [];
+            state.lessonStats = {};
+
+            // Prebacivanje ekrana
+            document.getElementById('homeScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.add('hidden');
+            document.getElementById('quizScreen').classList.remove('hidden');
+            document.getElementById('homeNavBtn').classList.remove('hidden');
+
+            // Prikaz arkadnih elemenata
+            const livesContainer = document.getElementById('livesContainer');
+            const timerBarContainer = document.getElementById('timerBarContainer');
+            if (state.ruleMode === 'arcade') {
+                livesContainer.classList.remove('hidden');
+                timerBarContainer.classList.remove('hidden');
+                renderLives();
+            } else {
+                livesContainer.classList.add('hidden');
+                timerBarContainer.classList.add('hidden');
+            }
+
+            renderQuestion();
+        }
+
+        function renderLives() {
+            const container = document.getElementById('livesContainer');
+            container.innerHTML = '';
+            for (let i = 0; i < 3; i++) {
+                const active = i < state.lives;
+                container.innerHTML += `
+                    <span class="text-base sm:text-lg transition-transform ${active ? 'scale-100 opacity-100' : 'scale-75 opacity-25 grayscale'}">
+                        ⚙️
+                    </span>
+                `;
+            }
+        }
+
+        function startTimer() {
+            clearInterval(state.timerInterval);
+            if (state.ruleMode !== 'arcade') return;
+
+            state.timeLeft = 25;
+            updateTimerUI();
+
+            state.timerInterval = setInterval(() => {
+                state.timeLeft -= 0.1;
+                if (state.timeLeft <= 0) {
+                    state.timeLeft = 0;
+                    updateTimerUI();
+                    clearInterval(state.timerInterval);
+                    handleTimeOut();
+                } else {
+                    updateTimerUI();
+                }
+            }, 100);
+        }
+
+        function updateTimerUI() {
+            const pct = (state.timeLeft / 25) * 100;
+            const bar = document.getElementById('timerBar');
+            const txt = document.getElementById('timerText');
+            bar.style.width = `${pct}%`;
+            txt.textContent = `${Math.ceil(state.timeLeft)}s`;
+
+            if (state.timeLeft <= 6) {
+                bar.classList.remove('bg-orange-500');
+                bar.classList.add('bg-red-500');
+                txt.classList.remove('text-orange-400');
+                txt.classList.add('text-red-400');
+            } else {
+                bar.classList.add('bg-orange-500');
+                bar.classList.remove('bg-red-500');
+                txt.classList.add('text-orange-400');
+                txt.classList.remove('text-red-400');
+            }
+        }
+
+        function renderQuestion() {
+            state.answered = false;
+            const qObj = state.currentQuizQuestions[state.currentIndex];
+            const total = state.currentQuizQuestions.length;
+            const lessonInfo = LESSONS.find(l => l.id === qObj.lesson);
+
+            // Ažuriraj zaglavlje kviza
+            document.getElementById('questionCounterBadge').textContent = `${state.currentIndex + 1} / ${total}`;
+            document.getElementById('currentLessonBadge').textContent = lessonInfo ? lessonInfo.title : `Lekcija ${qObj.lesson}`;
+            document.getElementById('scoreValue').textContent = state.score;
+
+            // Progress bar
+            const progressPct = ((state.currentIndex) / total) * 100;
+            document.getElementById('progressBar').style.width = `${progressPct}%`;
+
+            // Streak badge
+            const streakCont = document.getElementById('streakContainer');
+            if (state.streak >= 2) {
+                streakCont.classList.remove('hidden');
+                streakCont.classList.add('flex');
+                document.getElementById('streakValue').textContent = state.streak;
+            } else {
+                streakCont.classList.add('hidden');
+                streakCont.classList.remove('flex');
+            }
+
+            // Tekst pitanja
+            document.getElementById('questionCodeTag').textContent = `PITANJE ${qObj.id} • ${lessonInfo.short.toUpperCase()}`;
+            document.getElementById('questionText').textContent = qObj.q;
+
+            // Sakrij feedback i dugme Dalje
+            document.getElementById('feedbackBox').classList.add('hidden');
+            document.getElementById('nextBtn').classList.add('hidden');
+
+            // Generiši opcije A, B, C
+            const optionsCont = document.getElementById('optionsContainer');
+            optionsCont.innerHTML = '';
+            const letters = ['A', 'B', 'C'];
+
+            qObj.shuffledOptions.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.onclick = () => selectAnswer(idx);
+                btn.id = `optBtn_${idx}`;
+                btn.className = "option-btn w-full rounded-xl p-4 sm:p-5 text-left flex items-start gap-3.5 group cursor-pointer";
+                btn.innerHTML = `
+                    <span id="optBadge_${idx}" class="w-8 h-8 rounded-lg bg-slate-800 border border-slate-600 text-sky-400 font-mono-tech font-bold text-sm flex items-center justify-center shrink-0 group-hover:bg-sky-500 group-hover:text-slate-950 group-hover:border-sky-400 transition">
+                        ${letters[idx]}
+                    </span>
+                    <span class="text-sm sm:text-base text-slate-100 font-medium leading-snug pt-1">
+                        ${opt.text}
+                    </span>
+                `;
+                optionsCont.appendChild(btn);
+            });
+
+            startTimer();
+        }
+
+        function recordLessonStat(lessonId, isCorrect) {
+            if (!state.lessonStats[lessonId]) {
+                state.lessonStats[lessonId] = { total: 0, correct: 0 };
+            }
+            state.lessonStats[lessonId].total++;
+            if (isCorrect) state.lessonStats[lessonId].correct++;
+        }
+
+        function handleTimeOut() {
+            if (state.answered) return;
+            state.answered = true;
+            playTone('wrong');
+
+            const qObj = state.currentQuizQuestions[state.currentIndex];
+            recordLessonStat(qObj.lesson, false);
+
+            // Označi tačan odgovor
+            qObj.shuffledOptions.forEach((opt, idx) => {
+                const btn = document.getElementById(`optBtn_${idx}`);
+                btn.disabled = true;
+                if (opt.isCorrect) {
+                    btn.classList.add('option-correct');
+                    document.getElementById(`optBadge_${idx}`).className = "w-8 h-8 rounded-lg bg-emerald-500 text-slate-950 font-mono-tech font-bold text-sm flex items-center justify-center shrink-0";
+                }
+            });
+
+            state.streak = 0;
+            state.wrongQuestions.push(QUESTIONS_DB.find(item => item.id === qObj.id));
+
+            if (state.ruleMode === 'arcade') {
+                state.lives--;
+                renderLives();
+            }
+
+            showFeedback(false, "Vrijeme je isteklo!", qObj.explanation);
+            prepareNextStep();
+        }
+
+        function selectAnswer(selectedIndex) {
+            if (state.answered) return;
+            state.answered = true;
+            clearInterval(state.timerInterval);
+
+            const qObj = state.currentQuizQuestions[state.currentIndex];
+            const chosen = qObj.shuffledOptions[selectedIndex];
+            const isCorrect = chosen.isCorrect;
+
+            // Onemogući sva dugmad i oboji ih
+            qObj.shuffledOptions.forEach((opt, idx) => {
+                const btn = document.getElementById(`optBtn_${idx}`);
+                const badge = document.getElementById(`optBadge_${idx}`);
+                btn.disabled = true;
+
+                if (opt.isCorrect) {
+                    btn.classList.add('option-correct');
+                    badge.className = "w-8 h-8 rounded-lg bg-emerald-500 text-slate-950 font-mono-tech font-bold text-sm flex items-center justify-center shrink-0";
+                } else if (idx === selectedIndex && !isCorrect) {
+                    btn.classList.add('option-wrong');
+                    badge.className = "w-8 h-8 rounded-lg bg-red-500 text-white font-mono-tech font-bold text-sm flex items-center justify-center shrink-0";
+                }
+            });
+
+            recordLessonStat(qObj.lesson, isCorrect);
+
+            if (isCorrect) {
+                playTone('correct');
+                state.streak++;
+                if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+
+                // Obračun bodova (100 osnovnih + streak bonus + brzina u arkadnom modu)
+                const streakBonus = Math.min(state.streak * 15, 150);
+                const timeBonus = state.ruleMode === 'arcade' ? Math.round(state.timeLeft * 2) : 0;
+                const earned = 100 + streakBonus + timeBonus;
+                state.score += earned;
+
+                // Sačuvaj u savladana pitanja
+                if (!state.masteredIds.includes(qObj.id)) {
+                    state.masteredIds.push(qObj.id);
+                    localStorage.setItem('mps_mastered', JSON.stringify(state.masteredIds));
+                }
+
+                showFeedback(true, `Tačno! (+${earned} bodova)`, qObj.explanation);
+            } else {
+                playTone('wrong');
+                state.streak = 0;
+                state.wrongQuestions.push(QUESTIONS_DB.find(item => item.id === qObj.id));
+
+                const card = document.getElementById('questionCard');
+                card.classList.add('shake-anim');
+                setTimeout(() => card.classList.remove('shake-anim'), 450);
+
+                if (state.ruleMode === 'arcade') {
+                    state.lives--;
+                    renderLives();
+                }
+
+                showFeedback(false, "Netačan odgovor!", qObj.explanation);
+            }
+
+            document.getElementById('scoreValue').textContent = state.score;
+            prepareNextStep();
+        }
+
+        function showFeedback(isSuccess, title, explanation) {
+            const box = document.getElementById('feedbackBox');
+            const icon = document.getElementById('feedbackIcon');
+            const titleEl = document.getElementById('feedbackTitle');
+            const expEl = document.getElementById('feedbackExplanation');
+
+            box.classList.remove('hidden', 'bg-emerald-950/50', 'border-emerald-500/40', 'bg-red-950/50', 'border-red-500/40');
+
+            if (isSuccess) {
+                box.classList.add('bg-emerald-950/50', 'border-emerald-500/40');
+                icon.textContent = "✅";
+                titleEl.className = "font-bold text-base text-emerald-400";
+            } else {
+                box.classList.add('bg-red-950/50', 'border-red-500/40');
+                icon.textContent = "❌";
+                titleEl.className = "font-bold text-base text-red-400";
+            }
+
+            titleEl.textContent = title;
+            expEl.textContent = explanation;
+        }
+
+        function prepareNextStep() {
+            const nextBtn = document.getElementById('nextBtn');
+            const nextLabel = document.getElementById('nextBtnLabel');
+            nextBtn.classList.remove('hidden');
+
+            const isOutOfLives = (state.ruleMode === 'arcade' && state.lives <= 0);
+            const isLastQuestion = (state.currentIndex >= state.currentQuizQuestions.length - 1);
+
+            if (isOutOfLives) {
+                nextLabel.textContent = "Kraj igre (Nema više života) — Vidi rezultat";
+            } else if (isLastQuestion) {
+                nextLabel.textContent = "Završi i pogledaj rezultate";
+            } else {
+                nextLabel.textContent = "Sljedeće pitanje";
+            }
+        }
+
+        function nextQuestion() {
+            playTone('click');
+            const isOutOfLives = (state.ruleMode === 'arcade' && state.lives <= 0);
+
+            if (isOutOfLives || state.currentIndex >= state.currentQuizQuestions.length - 1) {
+                finishQuiz(isOutOfLives);
+            } else {
+                state.currentIndex++;
+                renderQuestion();
+            }
+        }
+
+        // ==========================================
+        // ZAVRŠETAK KVIZA I STATISTIKA
+        // ==========================================
+        function finishQuiz(gameOverByLives = false) {
+            clearInterval(state.timerInterval);
+            playTone('finish');
+
+            document.getElementById('progressBar').style.width = '100%';
+            document.getElementById('quizScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.remove('hidden');
+
+            // Ažuriraj rekord
+            if (state.score > state.highScore) {
+                state.highScore = state.score;
+                localStorage.setItem('mps_highscore', state.highScore.toString());
+            }
+
+            const answeredCount = Object.values(state.lessonStats).reduce((acc, s) => acc + s.total, 0);
+            const correctCount = Object.values(state.lessonStats).reduce((acc, s) => acc + s.correct, 0);
+            const pct = answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0;
+
+            document.getElementById('resCorrectCount').textContent = `${correctCount} / ${answeredCount}`;
+            document.getElementById('resPercentage').textContent = `${pct}%`;
+            document.getElementById('resTotalScore').textContent = state.score;
+            document.getElementById('resMaxStreak').textContent = state.maxStreak;
+
+            const iconEl = document.getElementById('resultBadgeIcon');
+            const subEl = document.getElementById('resultSubtitle');
+            const titleEl = document.getElementById('resultTitle');
+            const msgEl = document.getElementById('resultMessage');
+
+            if (gameOverByLives) {
+                iconEl.textContent = "💥";
+                subEl.textContent = "ARKADNI IZAZOV PREKINUT";
+                titleEl.textContent = "Ostao si bez života!";
+                msgEl.textContent = "Ne brini — pogledaj ispod u kojim lekcijama si napravio greške i ponovi ih jednim klikom.";
+            } else if (pct === 100) {
+                iconEl.textContent = "👑";
+                subEl.textContent = "SAVRŠEN REZULTAT (100%)";
+                titleEl.textContent = "Apsolutni Majstor Prenosnika!";
+                msgEl.textContent = "Svaka rečenica iz lekcija ti je u malom prstu. Spreman si za najvišu ocjenu!";
+            } else if (pct >= 75) {
+                iconEl.textContent = "🏆";
+                subEl.textContent = "ODLIČAN USPJEH";
+                titleEl.textContent = "Vrlo dobro poznavanje gradiva!";
+                msgEl.textContent = "Većinu lekcija znaš odlično. Ponovi preostale greške da dostigneš 100%.";
+            } else {
+                iconEl.textContent = "🛠️";
+                subEl.textContent = "DOBAR POČETAK";
+                titleEl.textContent = "Vrijeme je za još malo vježbe!";
+                msgEl.textContent = "Iskoristi dugme ispod da ponoviš samo ona pitanja na koja nisi tačno odgovorio.";
+            }
+
+            // Dugme za ponavljanje pogrešnih pitanja
+            const retryBtn = document.getElementById('retryWrongBtn');
+            if (state.wrongQuestions.length > 0) {
+                retryBtn.classList.remove('hidden');
+                document.getElementById('wrongCountBtn').textContent = state.wrongQuestions.length;
+            } else {
+                retryBtn.classList.add('hidden');
+            }
+
+            // Detaljna analiza po lekcijama
+            const breakdownCont = document.getElementById('lessonBreakdownList');
+            breakdownCont.innerHTML = '';
+
+            LESSONS.forEach(lesson => {
+                const stat = state.lessonStats[lesson.id];
+                if (!stat) return;
+                const lPct = Math.round((stat.correct / stat.total) * 100);
+                const barColor = lPct === 100 ? 'bg-emerald-500' : (lPct >= 60 ? 'bg-sky-500' : 'bg-orange-500');
+
+                breakdownCont.innerHTML += `
+                    <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5 space-y-2">
+                        <div class="flex items-center justify-between text-xs sm:text-sm">
+                            <span class="font-semibold text-slate-200">${lesson.title}</span>
+                            <span class="font-mono-tech font-bold ${lPct === 100 ? 'text-emerald-400' : 'text-sky-400'}">
+                                ${stat.correct}/${stat.total} (${lPct}%)
+                            </span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden">
+                            <div class="h-full ${barColor} transition-all duration-500" style="width: ${lPct}%"></div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function retryWrongQuestions() {
+            if (state.wrongQuestions.length === 0) return;
+            const listToRetry = [...state.wrongQuestions];
+            startQuiz('retry', null, listToRetry);
+        }
+
+        function restartSameQuiz() {
+            if (!state.lastModeConfig) {
+                goHome();
+                return;
+            }
+            startQuiz(state.lastModeConfig.type, state.lastModeConfig.lessonId);
+        }
+
+        function goHome() {
+            playTone('click');
+            clearInterval(state.timerInterval);
+            document.getElementById('quizScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.add('hidden');
+            document.getElementById('homeNavBtn').classList.add('hidden');
+            document.getElementById('homeScreen').classList.remove('hidden');
+            renderHome();
+        }
+
+        // Pokreni početni ekran
+        window.onload = function () {
+            renderHome();
+        };
+    </script>
+</body>
+</html>
